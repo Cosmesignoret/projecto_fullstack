@@ -1,0 +1,683 @@
+/* hoja de estilos de Stog (tienda de videojuegos) */
+:root {
+  /* Colores de marca de Stog (los mismos de la Parte 1) */
+  --stog-accent: #22c55e;       /* verde de acento */
+  --stog-accent-dark: #16a34a;  /* verde al pasar el mouse */
+  --stog-dark: #111827;         /* azul muy oscuro: títulos y textos fuertes */
+  --stog-navbar: #212529;       /* barra superior y navbar */
+  --stog-muted: #6b7280;        /* texto secundario */
+  --stog-fondo: #f8f9fa;
+  --stog-texto: #212529;
+}
+
+html,
+body {
+  overflow-x: hidden;
+  width: 100%;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background-color: var(--stog-fondo);
+  color: var(--stog-texto);
+}
+
+/* barra superior (Iniciar sesión / Registrar usuario) y navbar principal */
+.barrasuperior {
+  background-color: var(--stog-navbar);
+  padding: 5px 0;
+}
+
+.barrasuperior a,
+.barrasuperior button.enlace {
+  color: var(--stog-accent);
+  transition: color 0.2s ease;
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+
+.barrasuperior a:hover,
+.barrasuperior button.enlace:hover {
+  color: white;
+}
+
+.barrasuperior button.enlace {
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.barrasuperior .saludo {
+  color: #adb5bd;
+  font-size: 0.875rem;
+}
+
+.navbar-stog {
+  background-color: var(--stog-navbar);
+}
+
+.navbar-stog .navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  font-size: 1.8rem;
+  color: white;
+}
+
+.navbar-stog .navbar-brand span {
+  color: var(--stog-accent);
+}
+
+.navbar-stog .nav-link {
+  font-weight: 500;
+}
+
+.navbar-stog .nav-link.active {
+  color: var(--stog-accent) !important;
+}
+
+.navbar-stog .carrito-link {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.navbar-stog .carrito-link:hover {
+  color: var(--stog-accent);
+}
+
+/* contenido principal */
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.hero {
+  background-color: white;
+  border-radius: 8px;
+  padding: 40px 24px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.hero h1 {
+  font-size: 2rem;
+  font-weight: bold;
+  color: var(--stog-dark);
+  margin-bottom: 12px;
+}
+
+/*Lo mismo que el hero h1 pero para usar span en botones */
+.tituloBlog {
+  font-size: 2rem;
+  font-weight: bold;
+  color: var(--stog-dark);
+  margin-bottom: 12px;
+}
+
+.accordion-button {
+    padding: 8px 12px;
+    font-size: 1rem;
+}
+
+.accordion-button img {
+    width: 100px;
+    height: 70px;
+    object-fit: cover;
+}
+
+.hero h2 {
+  color: var(--stog-dark);
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.hero p {
+  margin-bottom: 20px;
+}
+
+.boton {
+  display: inline-block;
+  background-color: var(--stog-accent);
+  color: white;
+  padding: 10px 22px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+.boton:hover {
+  background-color: var(--stog-dark);
+}
+
+/* footer */
+footer {
+  background-color: var(--stog-navbar);
+  color: #ddd;
+  padding: 24px 16px;
+  margin-top: 40px;
+  text-align: center;
+}
+
+footer a {
+  color: var(--stog-accent);
+}
+
+/* estilos registro para definir el largo de los campos,
+   y el color de los inputs */
+.registro-form {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.registro-form input,
+.registro-form select {
+  background-color: #f2f2f2;
+}
+
+/* Textos para los inputs */
+.form-label {
+  display: block;
+  text-align: left;
+  margin-bottom: 4px;
+}
+
+.form-text {
+  text-align: left;
+}
+
+.invalid-feedback {
+  text-align: left;
+}
+
+.formulario {
+  background-color: white;
+  border-radius: 8px;
+  padding: 24px;
+}
+
+.formulario h2 {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: var(--stog-dark);
+  margin: 16px 0 12px 0;
+}
+
+.formulario h1 {
+  font-size: 2rem;
+  font-weight: bold;
+  color: var(--stog-dark);
+  margin-bottom: 12px;
+}
+
+.tabla-stog {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.tabla-stog th,
+.tabla-stog td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: left;
+}
+
+.tabla-stog th {
+  background-color: var(--stog-dark);
+  color: white;
+}
+
+.tabla-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain; /* evita que el scroll se escape de la pagina y termine rebotando*/
+}
+
+/* =========================================
+   STOG - identidad de la tienda
+   ========================================= */
+
+/* Botones de Bootstrap con el verde de Stog */
+.btn-success {
+  --bs-btn-bg: var(--stog-accent);
+  --bs-btn-border-color: var(--stog-accent);
+  --bs-btn-hover-bg: var(--stog-accent-dark);
+  --bs-btn-hover-border-color: var(--stog-accent-dark);
+  --bs-btn-active-bg: #15803d;
+  --bs-btn-active-border-color: #15803d;
+  --bs-btn-disabled-bg: var(--stog-accent);
+  --bs-btn-disabled-border-color: var(--stog-accent);
+  --bs-btn-focus-shadow-rgb: 34, 197, 94;
+}
+
+.btn-outline-success {
+  --bs-btn-color: var(--stog-accent-dark);
+  --bs-btn-border-color: var(--stog-accent);
+  --bs-btn-hover-bg: var(--stog-accent);
+  --bs-btn-hover-border-color: var(--stog-accent);
+  --bs-btn-active-bg: var(--stog-accent);
+  --bs-btn-active-border-color: var(--stog-accent);
+  --bs-btn-focus-shadow-rgb: 34, 197, 94;
+}
+
+.btn-dark {
+  --bs-btn-bg: var(--stog-dark);
+  --bs-btn-border-color: var(--stog-dark);
+}
+
+.text-success {
+  color: var(--stog-accent-dark) !important;
+}
+
+a {
+  color: var(--stog-accent-dark);
+}
+
+a:hover {
+  color: var(--stog-accent);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--stog-accent);
+  box-shadow: 0 0 0 0.2rem rgba(34, 197, 94, 0.25);
+}
+
+.form-check-input:checked {
+  background-color: var(--stog-accent);
+  border-color: var(--stog-accent);
+}
+
+.accordion-button:not(.collapsed) {
+  background-color: #ecfdf3;
+  color: var(--stog-dark);
+}
+
+.accordion-button:focus {
+  border-color: var(--stog-accent);
+  box-shadow: 0 0 0 0.2rem rgba(34, 197, 94, 0.25);
+}
+
+.boton:hover {
+  background-color: var(--stog-accent-dark);
+  color: white;
+}
+
+/* Títulos de cada vista */
+.hero h1 {
+  letter-spacing: 0.5px;
+}
+
+.hero {
+  border-bottom: 3px solid var(--stog-accent);
+}
+
+/* Portada (Home): hero a dos columnas, igual que en la Parte 1 */
+.hero-stog {
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  padding: 48px 32px;
+  margin-bottom: 32px;
+  border-bottom: 3px solid var(--stog-accent);
+}
+
+.hero-stog h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--stog-dark);
+  text-transform: uppercase;
+}
+
+.hero-stog p {
+  color: var(--stog-muted);
+}
+
+.hero-stog img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* Tarjetas de producto */
+.card-juego {
+  border: none;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  width: 100%;
+}
+
+.card-juego:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+}
+
+.card-juego .imagen-juego {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--stog-dark);
+}
+
+.card-juego .imagen-juego img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.card-juego:hover .imagen-juego img {
+  transform: scale(1.05);
+}
+
+.card-juego .etiqueta-oferta {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+}
+
+.card-juego .categoria {
+  color: var(--stog-muted);
+  font-size: 0.85rem;
+}
+
+.card-juego .nombre-juego {
+  color: var(--stog-dark);
+  font-weight: 600;
+}
+
+.card-juego a.nombre-juego {
+  text-decoration: none;
+}
+
+.card-juego a.nombre-juego:hover {
+  color: var(--stog-accent-dark);
+}
+
+.card-juego .precio {
+  color: var(--stog-accent-dark);
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+
+.card-juego .precio-oferta {
+  color: var(--stog-accent-dark);
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+
+.card-juego .descripcion {
+  color: var(--stog-muted);
+  font-size: 0.9rem;
+}
+
+/* Detalle de producto */
+.detalle-juego .imagen-detalle {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.detalle-juego .precio-grande {
+  color: var(--stog-accent-dark);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.breadcrumb-item.active {
+  color: var(--stog-muted);
+}
+
+/* Ofertas */
+.banner-ofertas {
+  background-color: #ffc107;
+  color: var(--stog-dark);
+  text-align: center;
+  padding: 32px 16px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+}
+
+.banner-ofertas h1 {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+/* Footer de Stog */
+footer.footer-stog {
+  text-align: left;
+  padding: 32px 16px 16px 16px;
+}
+
+footer.footer-stog a {
+  color: #adb5bd;
+  text-decoration: none;
+}
+
+footer.footer-stog a:hover {
+  color: white;
+}
+
+footer.footer-stog .marca {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: white;
+}
+
+footer.footer-stog .marca span {
+  color: var(--stog-accent);
+}
+
+footer.footer-stog hr {
+  border-color: #495057;
+}
+
+
+
+
+/* =========================================
+   Carrusel de la portada
+   ========================================= */
+
+.carrusel-stog img {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.carrusel-stog .carousel-caption {
+  background: rgba(17, 24, 39, 0.65);
+  border-radius: 8px;
+  padding: 8px 16px;
+}
+
+/* =========================================
+   Panel de administración
+   ========================================= */
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--stog-fondo);
+}
+
+.admin-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background-color: var(--stog-dark);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+}
+
+.admin-sidebar .logo {
+  color: white;
+  font-weight: 700;
+  font-size: 1.3rem;
+  text-decoration: none;
+  margin-bottom: 24px;
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-grow: 1;
+}
+
+.admin-nav a {
+  color: #d1d5db;
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.admin-nav a:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: white;
+}
+
+.admin-nav a.activo {
+  background-color: var(--stog-accent);
+  color: var(--stog-dark);
+  font-weight: 600;
+}
+
+.admin-main {
+  flex-grow: 1;
+  min-width: 0;
+  padding: 24px;
+}
+
+.admin-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.admin-topbar h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--stog-dark);
+  margin: 0;
+}
+
+.admin-panel {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.admin-panel h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--stog-dark);
+  margin: 16px 0 12px 0;
+}
+
+.admin-resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.admin-tarjeta {
+  border-radius: 8px;
+  padding: 16px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-tarjeta.azul { background-color: #2563eb; }
+.admin-tarjeta.verde { background-color: var(--stog-accent-dark); }
+.admin-tarjeta.amarilla { background-color: #f5b301; color: var(--stog-dark); }
+
+.admin-tarjeta .etiqueta { font-weight: 600; }
+.admin-tarjeta .numero { font-size: 2rem; font-weight: 700; line-height: 1.2; }
+
+.admin-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.admin-tile {
+  background: white;
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--stog-dark);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+  color: var(--stog-dark);
+}
+
+.admin-tile .icono { font-size: 1.8rem; }
+.admin-tile small { color: var(--stog-muted); }
+
+.stock-critico {
+  color: #b3261e;
+  font-weight: 700;
+}
+
+.badge-rol {
+  background-color: var(--stog-dark);
+  color: var(--stog-accent);
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+
+/* En celulares el menú lateral pasa arriba y ocupa todo el ancho */
+@media (max-width: 768px) {
+  .admin-layout {
+    flex-direction: column;
+  }
+
+  .admin-sidebar {
+    width: 100%;
+  }
+
+  .admin-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+/* Al imprimir la boleta (Imprimir en PDF) se oculta todo lo que no es la boleta */
+@media print {
+  .admin-sidebar,
+  header,
+  footer,
+  .d-print-none {
+    display: none !important;
+  }
+}
