@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 
 coverage
+**/target/
+/backend/*/data/
+/.tools/
+/.karma-cache/
+.env

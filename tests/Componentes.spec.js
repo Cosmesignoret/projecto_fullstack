@@ -110,10 +110,14 @@ describe('Componentes y páginas', () => {
     expect(screen.getByText('El mensaje es obligatorio.')).toBeTruthy()
 
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ana' } })
-    fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@gmail.com' } })
+    fireEvent.change(screen.getByLabelText('Correo electrónico (opcional)'), { target: { value: 'ana@hotmail.com' } })
     fireEvent.change(screen.getByLabelText('Mensaje'), { target: { value: 'Hola' } })
     fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
+    // el correo es opcional, pero si se escribe solo se aceptan los dominios permitidos
+    expect(screen.getByText(/Solo se permiten correos/)).toBeTruthy()
 
+    fireEvent.change(screen.getByLabelText('Correo electrónico (opcional)'), { target: { value: 'ana@gmail.com' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
     expect(screen.getByText(/Mensaje enviado/i)).toBeTruthy()
   })
 

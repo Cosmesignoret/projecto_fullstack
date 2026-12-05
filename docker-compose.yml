@@ -1,0 +1,99 @@
+# Stog — tienda de videojuegos (microservicios)
+#   frontend (React/Nginx) → api-gateway (Nginx) → auth-service | catalog-service | orders-service → MySQL
+# Uso:  docker compose up --build
+x-java-env: &java-env
+  DATABASE_USER: stog
+  DATABASE_PASSWORD: ${DB_PASSWORD:-stogpass}
+  STOG_JWT_SECRET: ${STOG_JWT_SECRET:-docker-dev-signing-key-change-me-0123456789abcdef}
+  STOG_INTERNAL_KEY: ${STOG_INTERNAL_KEY:-docker-internal-key-change-me-0123456789}
+  STOG_CORS_ORIGINS: ${STOG_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174}
+
+services:
+  db:
+    image: mysql:8.4
+    container_name: stog-db
+    restart: unless-stopped
+    environment:
+      MYSQL_USER: stog
+      MYSQL_PASSWORD: ${DB_PASSWORD:-stogpass}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: stog_auth
+    ports:
+      - "3307:3306"        # 3307 en el host para no chocar con un MySQL local
+    volumes:
+      - stog-db-data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  auth-service:
+    build: ./backend/auth-service
+    container_name: stog-auth-service
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *java-env
+      DATABASE_URL: jdbc:mysql://db:3306/stog_auth?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    ports:
+      - "8081:8081"
+
+  catalog-service:
+    build: ./backend/catalog-service
+    container_name: stog-catalog-service
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *java-env
+      DATABASE_URL: jdbc:mysql://db:3306/stog_catalog?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    ports:
+      - "8082:8082"
+
+  orders-service:
+    build: ./backend/orders-service
+    container_name: stog-orders-service
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      catalog-service:
+        condition: service_started
+    environment:
+      <<: *java-env
+      DATABASE_URL: jdbc:mysql://db:3306/stog_orders?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      CATALOG_SERVICE_URL: http://catalog-service:8082
+    ports:
+      - "8083:8083"
+
+  api-gateway:
+    build: ./backend/api-gateway
+    container_name: stog-api-gateway
+    restart: unless-stopped
+    depends_on:
+      - auth-service
+      - catalog-service
+      - orders-service
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: .
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+    container_name: stog-frontend
+    restart: unless-stopped
+    depends_on:
+      - api-gateway
+    ports:
+      - "5173:80"
+
+volumes:
+  stog-db-data:

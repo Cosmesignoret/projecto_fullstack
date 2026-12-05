@@ -30,6 +30,7 @@ module.exports = async function (config) {
     webpack: {
       mode: 'development',
       devtool: 'inline-source-map',
+      output: { path: path.resolve(__dirname, '.karma-cache') },
       module: {
         rules: [
           {

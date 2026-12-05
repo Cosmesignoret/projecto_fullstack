@@ -25,7 +25,7 @@ function datosIniciales(sesion, usuarios) {
 
 function Checkout() {
   const { carrito, total, vaciarCarrito } = useCarrito()
-  const { sesion, usuarios, buscarProductoPorId, comprar } = useTienda()
+  const { sesion, usuarios, buscarProductoPorId, comprar, usarApi } = useTienda()
   const navigate = useNavigate()
   const location = useLocation()
   const [validated, setValidated] = useState(false)
@@ -87,22 +87,19 @@ function Checkout() {
 
     // Pago aprobado. comprar() (TiendaContext) crea la orden con una copia de lo comprado y
     // descuenta el stock; después se vacía el carrito y se muestra la compra exitosa.
-    const orden = comprar({
-      cliente: { nombre: datos.nombre, apellidos: datos.apellidos, correo: datos.correo },
-      direccion: {
-        calle: datos.calle,
-        departamento: datos.departamento,
-        region: datos.region,
-        comuna: datos.comuna,
-        indicaciones: datos.indicaciones
-      },
-      items: carrito.map((item) => ({
-        id: item.id, nombre: item.nombre, precio: item.precio, cantidad: item.cantidad, imagen: item.imagen
-      })),
-      total: total
-    })
-    vaciarCarrito()
-    navigate('/pago-correcto/' + orden.numero)
+    const compra = comprar({
+        cliente: { nombre: datos.nombre, apellidos: datos.apellidos, correo: datos.correo },
+        direccion: { calle: datos.calle, departamento: datos.departamento, region: datos.region, comuna: datos.comuna, indicaciones: datos.indicaciones },
+        items: carrito.map((item) => ({ id: item.id, nombre: item.nombre, precio: item.precio, cantidad: item.cantidad, imagen: item.imagen })),
+        total
+      })
+    function completarCompra(orden) {
+      vaciarCarrito()
+      navigate('/pago-correcto/' + orden.numero)
+    }
+    if (!usarApi) { completarCompra(compra); return }
+    Promise.resolve(compra).then(completarCompra)
+      .catch((error) => setErrorStock(error.message || 'No se pudo completar la compra. Intenta nuevamente.'))
   }
 
   // Los hooks siempre van ANTES de cualquier return, por eso este return anticipado va después.
@@ -184,7 +181,7 @@ function Checkout() {
             <div className="col-md-6">
               <label htmlFor="calle" className="form-label">Calle</label>
               <input type="text" className="form-control" id="calle" name="calle"
-                required maxLength="100" value={datos.calle} onChange={handleChange} />
+                required maxLength="300" value={datos.calle} onChange={handleChange} />
               <div className="invalid-feedback">Ingresa la calle y el número.</div>
             </div>
 

@@ -1,5 +1,7 @@
 import { useTienda } from '../context/TiendaContext.jsx'
 import { pesos } from '../js/formato.js'
+import EncabezadoAdmin from '../components/admin/EncabezadoAdmin.jsx'
+import Icono from '../components/admin/Icono.jsx'
 
 // Reporte de ventas calculado a partir de las órdenes guardadas
 function AdminReportes() {
@@ -28,25 +30,25 @@ function AdminReportes() {
 
   return (
     <>
-      <div className="admin-topbar"><h1>Reportes de ventas</h1></div>
+      <EncabezadoAdmin titulo="Reportes de ventas" descripcion="Calculado a partir de todas las órdenes registradas" />
 
-      <section className="admin-resumen">
-        <div className="admin-tarjeta azul"><span className="etiqueta">Órdenes</span><span className="numero">{ordenes.length}</span></div>
-        <div className="admin-tarjeta verde"><span className="etiqueta">Unidades vendidas</span><span className="numero">{unidadesVendidas}</span></div>
-        <div className="admin-tarjeta amarilla"><span className="etiqueta">Total vendido</span><span className="numero fs-3">{pesos(totalVendido)}</span></div>
+      <section className="admin-kpis">
+        <div className="admin-kpi"><span className="admin-kpi-icono azul"><Icono nombre="ordenes" tamano={20} /></span><div><span className="etiqueta">Órdenes</span><span className="numero">{ordenes.length}</span></div></div>
+        <div className="admin-kpi"><span className="admin-kpi-icono violeta"><Icono nombre="productos" tamano={20} /></span><div><span className="etiqueta">Unidades vendidas</span><span className="numero">{unidadesVendidas}</span></div></div>
+        <div className="admin-kpi"><span className="admin-kpi-icono verde"><Icono nombre="dinero" tamano={20} /></span><div><span className="etiqueta">Total vendido</span><span className="numero">{pesos(totalVendido)}</span></div></div>
       </section>
 
       <section className="admin-panel">
         <h2>Ventas por videojuego</h2>
         {filas.length === 0 ? (
-          <p className="text-muted mb-0">Aún no hay ventas para reportar.</p>
+          <p className="admin-vacio">Aún no hay ventas para reportar.</p>
         ) : (
           <div className="tabla-scroll">
             <table className="tabla-stog">
-              <thead><tr><th>Juego</th><th>Unidades</th><th>Total vendido</th></tr></thead>
+              <thead><tr><th>Juego</th><th className="text-end">Unidades</th><th className="text-end">Total vendido</th></tr></thead>
               <tbody>
                 {filas.map((f) => (
-                  <tr key={f.nombre}><td>{f.nombre}</td><td>{f.unidades}</td><td>{pesos(f.total)}</td></tr>
+                  <tr key={f.nombre}><td>{f.nombre}</td><td className="text-end">{f.unidades}</td><td className="text-end">{pesos(f.total)}</td></tr>
                 ))}
               </tbody>
             </table>

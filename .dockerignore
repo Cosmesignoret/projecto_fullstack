@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+.karma-cache
+.tools
+.idea
+.git
+backend
+tests
+*.md

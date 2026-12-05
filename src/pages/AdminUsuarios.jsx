@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTienda } from '../context/TiendaContext.jsx'
+import EncabezadoAdmin from '../components/admin/EncabezadoAdmin.jsx'
+import Icono from '../components/admin/Icono.jsx'
 
 function AdminUsuarios() {
-  const { usuarios, sesion, borrarUsuario } = useTienda()
+  const { usuarios, sesion, borrarUsuario, usarApi } = useTienda()
   const [mensaje, setMensaje] = useState('')
   const [error, setError] = useState('')
 
@@ -18,16 +20,20 @@ function AdminUsuarios() {
     if (!window.confirm('¿Eliminar al usuario "' + usuario.nombre + ' ' + usuario.apellidos + '"?')) {
       return
     }
-    borrarUsuario(usuario.id)
-    setMensaje('Usuario "' + usuario.nombre + '" eliminado.')
+    function completarEliminacion() {
+      setMensaje('Usuario "' + usuario.nombre + '" eliminado.')
+    }
+    const eliminado = borrarUsuario(usuario.id)
+    if (!usarApi) { completarEliminacion(); return }
+    Promise.resolve(eliminado).then(completarEliminacion)
+      .catch((errorApi) => setError(errorApi.message || 'No se pudo eliminar el usuario.'))
   }
 
   return (
     <>
-      <div className="admin-topbar">
-        <h1>Usuarios</h1>
-        <Link to="/admin/usuarios/nuevo" className="btn btn-success">+ Nuevo usuario</Link>
-      </div>
+      <EncabezadoAdmin titulo="Usuarios" descripcion={usuarios.length + ' cuentas registradas'}>
+        <Link to="/admin/usuarios/nuevo" className="btn btn-dark"><Icono nombre="mas" /> Nuevo usuario</Link>
+      </EncabezadoAdmin>
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {mensaje && <div className="alert alert-success" role="status">{mensaje}</div>}
@@ -41,14 +47,14 @@ function AdminUsuarios() {
             <tbody>
               {usuarios.map((u) => (
                 <tr key={u.id}>
-                  <td>{u.run || '—'}</td>
-                  <td>{u.nombre} {u.apellidos}</td>
+                  <td className="text-muted">{u.run || '—'}</td>
+                  <td className="fw-semibold">{u.nombre} {u.apellidos}</td>
                   <td>{u.correo}</td>
-                  <td><span className="badge-rol">{u.rol}</span></td>
-                  <td>
-                    <Link to={'/admin/usuarios/' + u.id + '/editar'} className="btn btn-sm btn-success">Editar</Link>
-                    <Link to={'/admin/usuarios/' + u.id + '/historial'} className="btn btn-sm btn-outline-secondary ms-1">Historial de compras</Link>
-                    <button className="btn btn-sm btn-danger ms-1" onClick={() => handleEliminar(u)}>Eliminar</button>
+                  <td><span className={'estado rol-' + u.rol}>{u.rol}</span></td>
+                  <td className="acciones-fila">
+                    <Link to={'/admin/usuarios/' + u.id + '/editar'} className="btn btn-sm btn-outline-secondary"><Icono nombre="editar" tamano={15} /> Editar</Link>
+                    <Link to={'/admin/usuarios/' + u.id + '/historial'} className="btn btn-sm btn-outline-secondary"><Icono nombre="historial" tamano={15} /> Compras</Link>
+                    <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => handleEliminar(u)}><Icono nombre="eliminar" tamano={15} /> Eliminar</button>
                   </td>
                 </tr>
               ))}

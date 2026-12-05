@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTienda } from '../context/TiendaContext.jsx'
 import {
-  validarNombre, validarCorreo, validarEdad, validarContrasena
+  validarNombre, validarCorreoAdmitido, validarEdad, validarContrasena
 } from '../js/validaciones.js'
+import { registrarClienteApi } from '../api/cliente.js'
 
 const VACIO = { nombre: '', apellido: '', correo: '', edad: '', contrasena: '', confirmar: '', terminos: false }
 
 function Registro() {
-  const { registrarUsuario, buscarUsuarioPorCorreo } = useTienda()
+  const { buscarUsuarioPorCorreo, registrarUsuario, usarApi } = useTienda()
   const [datos, setDatos] = useState(VACIO)
   const [errores, setErrores] = useState({})
   const [registrado, setRegistrado] = useState(false)
@@ -29,7 +30,7 @@ function Registro() {
     const errorApellido = validarNombre(datos.apellido, 'El apellido')
     if (errorApellido) nuevos.apellido = errorApellido
 
-    const errorCorreo = validarCorreo(datos.correo)
+    const errorCorreo = validarCorreoAdmitido(datos.correo)
     if (errorCorreo) {
       nuevos.correo = errorCorreo
     } else if (buscarUsuarioPorCorreo(datos.correo) !== null) {
@@ -54,15 +55,25 @@ function Registro() {
     }
 
     // El correo se guarda en minúsculas para que el login no falle por mayúsculas.
-    registrarUsuario({
-      nombre: datos.nombre.trim(),
-      apellidos: datos.apellido.trim(),
-      correo: datos.correo.trim().toLowerCase(),
-      contrasena: datos.contrasena,
-      edad: Number(datos.edad)
+    const nuevoUsuario = {
+      nombre: datos.nombre.trim(), apellidos: datos.apellido.trim(),
+      correo: datos.correo.trim().toLowerCase(), contrasena: datos.contrasena, edad: Number(datos.edad)
+    }
+    if (!usarApi) {
+      registrarUsuario(nuevoUsuario)
+      setDatos(VACIO)
+      setRegistrado(true)
+      return
+    }
+    registrarClienteApi({
+        nombre: datos.nombre.trim(), apellidos: datos.apellido.trim(),
+        correo: datos.correo.trim().toLowerCase(), contrasena: datos.contrasena, edad: Number(datos.edad)
+      }).then(() => {
+      setDatos(VACIO)
+      setRegistrado(true)
+    }).catch((error) => {
+      setErrores({ correo: error.status === 409 ? 'Ya existe una cuenta con ese correo.' : error.message })
     })
-    setDatos(VACIO)
-    setRegistrado(true)
   }
 
   // Devuelve las clases de un campo según tenga error o no

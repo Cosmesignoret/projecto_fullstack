@@ -1,0 +1,21 @@
+server:
+  port: 8082
+  error:
+    include-message: always
+spring:
+  application:
+    name: stog-catalog-service
+  datasource:
+    url: ${DATABASE_URL:jdbc:h2:file:./data/stog_catalog;MODE=MySQL;DATABASE_TO_LOWER=TRUE}
+    username: ${DATABASE_USER:sa}
+    password: ${DATABASE_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+stog:
+  jwt:
+    secret: ${STOG_JWT_SECRET:stog-dev-signing-key-change-me-please-32-bytes-min}
+  internal-key: ${STOG_INTERNAL_KEY:stog-internal-dev-key-change-me}
+  cors:
+    allowed-origins: ${STOG_CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}

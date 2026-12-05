@@ -26,6 +26,7 @@ import AdminOrdenes from './pages/AdminOrdenes.jsx'
 import AdminBoleta from './pages/AdminBoleta.jsx'
 import AdminProductos from './pages/AdminProductos.jsx'
 import AdminProductoForm from './pages/AdminProductoForm.jsx'
+import AdminProductoDetalle from './pages/AdminProductoDetalle.jsx'
 import AdminProductosCriticos from './pages/AdminProductosCriticos.jsx'
 import AdminProductosReportes from './pages/AdminProductosReportes.jsx'
 import AdminCategorias from './pages/AdminCategorias.jsx'
@@ -48,7 +49,7 @@ function LayoutPublico() {
 
 function App() {
   return (
-    <TiendaProvider>
+    <TiendaProvider usarApi>
       <CarritoProvider>
         {/* HashRouter usa URLs con # (/#/productos): funciona en cualquier hosting sin configurar el servidor */}
         <HashRouter>
@@ -74,22 +75,23 @@ function App() {
             </Route>
 
             {/* Panel de administración: tiene su propio menú lateral y no lleva el Header ni el
-                Footer públicos. AdminLayout revisa que haya una sesión autorizada. */}
+                Footer públicos. AdminLayout revisa que haya una sesión de administrador o vendedor.
+                El vendedor solo ve productos y órdenes: lo demás va dentro de <RutaAdmin soloAdmin>. */}
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminDashboard />} />
               <Route path="ordenes" element={<AdminOrdenes />} />
               <Route path="ordenes/:numero" element={<AdminBoleta />} />
               <Route path="productos" element={<AdminProductos />} />
-              <Route path="productos/nuevo" element={<AdminProductoForm />} />
               <Route path="productos/criticos" element={<AdminProductosCriticos />} />
-              <Route path="productos/reportes" element={<AdminProductosReportes />} />
-              <Route path="productos/:id/editar" element={<AdminProductoForm />} />
-              <Route path="categorias" element={<AdminCategorias />} />
-              <Route path="categorias/nueva" element={<AdminCategoriaForm />} />
-              <Route path="categorias/:id/editar" element={<AdminCategoriaForm />} />
-              <Route path="reportes" element={<AdminReportes />} />
+              <Route path="productos/nuevo" element={<RutaAdmin soloAdmin><AdminProductoForm /></RutaAdmin>} />
+              <Route path="productos/reportes" element={<RutaAdmin soloAdmin><AdminProductosReportes /></RutaAdmin>} />
+              <Route path="productos/:id" element={<AdminProductoDetalle />} />
+              <Route path="productos/:id/editar" element={<RutaAdmin soloAdmin><AdminProductoForm /></RutaAdmin>} />
+              <Route path="categorias" element={<RutaAdmin soloAdmin><AdminCategorias /></RutaAdmin>} />
+              <Route path="categorias/nueva" element={<RutaAdmin soloAdmin><AdminCategoriaForm /></RutaAdmin>} />
+              <Route path="categorias/:id/editar" element={<RutaAdmin soloAdmin><AdminCategoriaForm /></RutaAdmin>} />
+              <Route path="reportes" element={<RutaAdmin soloAdmin><AdminReportes /></RutaAdmin>} />
               <Route path="perfil" element={<AdminPerfil />} />
-              {/* Usuarios es solo para el administrador */}
               <Route path="usuarios" element={<RutaAdmin soloAdmin><AdminUsuarios /></RutaAdmin>} />
               <Route path="usuarios/nuevo" element={<RutaAdmin soloAdmin><AdminUsuarioForm /></RutaAdmin>} />
               <Route path="usuarios/:id/editar" element={<RutaAdmin soloAdmin><AdminUsuarioForm /></RutaAdmin>} />

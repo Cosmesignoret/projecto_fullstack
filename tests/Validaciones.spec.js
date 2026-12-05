@@ -62,6 +62,8 @@ describe('validaciones - panel de administración', () => {
     expect(validarDireccion({ ...buena, calle: '' })).not.toBe('')
     expect(validarDireccion({ ...buena, region: '' })).not.toBe('')
     expect(validarDireccion({ ...buena, comuna: '' })).not.toBe('')
+    expect(validarDireccion({ ...buena, calle: 'x'.repeat(300) })).toBe('')
+    expect(validarDireccion({ ...buena, calle: 'x'.repeat(301) })).not.toBe('')
   })
 
   const producto = {
@@ -70,17 +72,17 @@ describe('validaciones - panel de administración', () => {
   }
 
   it('validarProducto acepta un producto correcto y rechaza datos inválidos', () => {
-    expect(validarProducto(producto)).toBe('')
-    expect(validarProducto({ ...producto, codigo: 'AB' })).not.toBe('')
-    expect(validarProducto({ ...producto, precio: 0 })).not.toBe('')
-    expect(validarProducto({ ...producto, stock: -1 })).not.toBe('')
-    expect(validarProducto({ ...producto, categoria: '' })).not.toBe('')
+    expect(validarProducto(producto)).toEqual({})
+    expect(validarProducto({ ...producto, codigo: 'AB' }).codigo).toBeDefined()
+    expect(validarProducto({ ...producto, precio: 0 }).precio).toBeDefined()
+    expect(validarProducto({ ...producto, stock: -1 }).stock).toBeDefined()
+    expect(validarProducto({ ...producto, categoria: '' }).categoria).toBeDefined()
   })
 
   it('si el producto está en oferta, el precio de oferta debe ser menor al normal', () => {
-    expect(validarProducto({ ...producto, enOferta: true, precioOferta: 8000 })).toBe('')
-    expect(validarProducto({ ...producto, enOferta: true, precioOferta: 10000 })).not.toBe('')
-    expect(validarProducto({ ...producto, enOferta: true, precioOferta: '' })).not.toBe('')
+    expect(validarProducto({ ...producto, enOferta: true, precioOferta: 8000 })).toEqual({})
+    expect(validarProducto({ ...producto, enOferta: true, precioOferta: 10000 }).precioOferta).toBeDefined()
+    expect(validarProducto({ ...producto, enOferta: true, precioOferta: '' }).precioOferta).toBeDefined()
   })
 })
 

@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTienda } from '../context/TiendaContext.jsx'
-import { validarCorreo, validarContrasena } from '../js/validaciones.js'
+import { validarCorreoAdmitido, validarContrasena } from '../js/validaciones.js'
+import { iniciarSesionApi } from '../api/cliente.js'
 
 function Login() {
   const navigate = useNavigate()
-  const { iniciarSesion } = useTienda()
+  const { iniciarSesion, establecerSesionApi, usarApi } = useTienda()
   const [correo, setCorreo] = useState('')
   const [contrasena, setContrasena] = useState('')
   const [errores, setErrores] = useState({})
@@ -16,7 +17,7 @@ function Login() {
     setErrorGeneral('')
 
     const nuevos = {}
-    const errorCorreo = validarCorreo(correo)
+    const errorCorreo = validarCorreoAdmitido(correo)
     if (errorCorreo) nuevos.correo = errorCorreo
     const errorClave = validarContrasena(contrasena)
     if (errorClave) nuevos.contrasena = errorClave
@@ -25,15 +26,25 @@ function Login() {
       return
     }
 
-    // iniciarSesion (TiendaContext) guarda la sesión y devuelve el usuario si coincide, o null
-    const usuario = iniciarSesion(correo, contrasena)
-    if (usuario === null) {
-      setErrorGeneral('Correo o contraseña incorrectos.')
+    function completarLogin(usuario) {
+      if (!usuario) {
+        setErrorGeneral('Correo o contraseña incorrectos.')
+        return
+      }
+      if (usarApi) establecerSesionApi(usuario)
+      navigate(usuario.rol === 'cliente' ? '/' : '/admin')
+    }
+
+    if (!usarApi) {
+      completarLogin(iniciarSesion(correo.trim().toLowerCase(), contrasena))
       return
     }
 
-    // El administrador y el vendedor van al panel; el cliente vuelve a la tienda
-    navigate(usuario.rol === 'cliente' ? '/' : '/admin')
+    iniciarSesionApi(correo.trim().toLowerCase(), contrasena).then((usuario) => {
+      completarLogin(usuario)
+    }).catch((error) => {
+      setErrorGeneral(error.status === 401 ? 'Correo o contraseña incorrectos.' : error.message)
+    })
   }
 
   return (

@@ -2,21 +2,22 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTienda } from '../context/TiendaContext.jsx'
 import { validarNombre } from '../js/validaciones.js'
+import EncabezadoAdmin from '../components/admin/EncabezadoAdmin.jsx'
 
 // Crea (/admin/categorias/nueva) o edita (/admin/categorias/:id/editar) una categoría
 function AdminCategoriaForm() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { categorias, crearCategoria, actualizarCategoria } = useTienda()
+  const { categorias, crearCategoria, actualizarCategoria, usarApi } = useTienda()
   const existente = id ? categorias.find((c) => c.id === Number(id)) : null
-  const [form, setForm] = useState({ nombre: existente ? existente.nombre : '', descripcion: existente ? existente.descripcion : '' })
+  const [form, setForm] = useState({ nombre: existente ? existente.nombre : '', descripcion: existente ? existente.descripcion ?? '' : '' })
   const [error, setError] = useState('')
 
   if (id && !existente) {
     return (
       <section className="admin-panel">
         <h1>Categoría no encontrada</h1>
-        <Link to="/admin/categorias" className="btn btn-success">Volver a categorías</Link>
+        <Link to="/admin/categorias" className="btn btn-dark">Volver a categorías</Link>
       </section>
     )
   }
@@ -45,20 +46,22 @@ function AdminCategoriaForm() {
     }
 
     const datos = { nombre: form.nombre.trim(), descripcion: form.descripcion.trim() }
-    if (existente) {
-      actualizarCategoria(existente.id, datos)
-    } else {
-      crearCategoria(datos)
+    const guardado = existente ? actualizarCategoria(existente.id, datos) : crearCategoria(datos)
+    if (!usarApi) {
+      navigate('/admin/categorias')
+      return
     }
-    navigate('/admin/categorias')
+    Promise.resolve(guardado).then(() => navigate('/admin/categorias'))
+      .catch((error) => setError(error.message || 'No se pudo guardar la categoría.'))
   }
 
   return (
     <>
-      <div className="admin-topbar"><h1>{existente ? 'Editar categoría' : 'Nueva categoría'}</h1></div>
+      <EncabezadoAdmin titulo={existente ? 'Editar categoría' : 'Nueva categoría'}
+        descripcion="Las categorías agrupan los productos en la tienda" />
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-      <section className="admin-panel">
+      <section className="admin-panel admin-panel-angosto">
         <form onSubmit={handleGuardar} noValidate>
           <div className="mb-3">
             <label htmlFor="nombre" className="form-label">Nombre de la categoría*</label>
@@ -70,8 +73,10 @@ function AdminCategoriaForm() {
             <textarea className="form-control" id="descripcion" name="descripcion" rows="2" maxLength="150"
               value={form.descripcion} onChange={handleChange}></textarea>
           </div>
-          <button type="submit" className="btn btn-success">Guardar categoría</button>
-          <Link to="/admin/categorias" className="btn btn-outline-secondary ms-2">Cancelar</Link>
+          <div className="admin-botones-form">
+            <Link to="/admin/categorias" className="btn btn-outline-secondary">Cancelar</Link>
+            <button type="submit" className="btn btn-dark">Guardar categoría</button>
+          </div>
         </form>
       </section>
     </>

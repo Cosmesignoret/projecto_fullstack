@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stog API Gateway</title>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:720px;margin:3rem auto;padding:0 1rem;color:#111827}
+    h1{color:#16a34a} table{border-collapse:collapse;width:100%} td,th{border:1px solid #d1d5db;padding:.5rem;text-align:left}
+    th{background:#f3f4f6} code{background:#f3f4f6;padding:.1rem .3rem;border-radius:4px}
+  </style>
+</head>
+<body>
+  <h1>Stog API Gateway</h1>
+  <p>Punto de entrada único del backend (<code>http://localhost:8080</code>). Enruta cada ruta al microservicio correspondiente.</p>
+  <table>
+    <tr><th>Rutas</th><th>Microservicio</th><th>Swagger UI</th></tr>
+    <tr><td><code>/api/v1/auth/**</code>, <code>/api/v1/usuarios/**</code></td><td>auth-service</td><td><a href="http://localhost:8081/swagger-ui/index.html">:8081</a></td></tr>
+    <tr><td><code>/api/v1/productos/**</code>, <code>/api/v1/categorias/**</code></td><td>catalog-service</td><td><a href="http://localhost:8082/swagger-ui/index.html">:8082</a></td></tr>
+    <tr><td><code>/api/v1/ordenes/**</code></td><td>orders-service</td><td><a href="http://localhost:8083/swagger-ui/index.html">:8083</a></td></tr>
+  </table>
+  <p>Estado del gateway: <a href="/health">/health</a></p>
+</body>
+</html>

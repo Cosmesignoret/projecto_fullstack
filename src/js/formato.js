@@ -24,3 +24,12 @@ export function urlImagen(imagen) {
   const base = (import.meta.env && import.meta.env.BASE_URL) || './'
   return base + imagen.replace(/^\//, '')
 }
+
+// Stock crítico es opcional: si no se definió, el producto nunca se marca como crítico
+export function esStockCritico(producto) {
+  const limite = producto.stockCritico
+  if (limite === null || limite === undefined || limite === '') {
+    return false
+  }
+  return Number(producto.stock) <= Number(limite)
+}

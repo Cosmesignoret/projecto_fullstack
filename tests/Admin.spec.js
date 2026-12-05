@@ -9,6 +9,7 @@ import AdminOrdenes from '../src/pages/AdminOrdenes.jsx'
 import AdminBoleta from '../src/pages/AdminBoleta.jsx'
 import AdminProductos from '../src/pages/AdminProductos.jsx'
 import AdminProductoForm from '../src/pages/AdminProductoForm.jsx'
+import AdminProductoDetalle from '../src/pages/AdminProductoDetalle.jsx'
 import AdminProductosCriticos from '../src/pages/AdminProductosCriticos.jsx'
 import AdminProductosReportes from '../src/pages/AdminProductosReportes.jsx'
 import AdminCategorias from '../src/pages/AdminCategorias.jsx'
@@ -31,14 +32,15 @@ const rutasAdmin = (
       <Route path="ordenes" element={<AdminOrdenes />} />
       <Route path="ordenes/:numero" element={<AdminBoleta />} />
       <Route path="productos" element={<AdminProductos />} />
-      <Route path="productos/nuevo" element={<AdminProductoForm />} />
       <Route path="productos/criticos" element={<AdminProductosCriticos />} />
-      <Route path="productos/reportes" element={<AdminProductosReportes />} />
-      <Route path="productos/:id/editar" element={<AdminProductoForm />} />
-      <Route path="categorias" element={<AdminCategorias />} />
-      <Route path="categorias/nueva" element={<AdminCategoriaForm />} />
-      <Route path="categorias/:id/editar" element={<AdminCategoriaForm />} />
-      <Route path="reportes" element={<AdminReportes />} />
+      <Route path="productos/nuevo" element={<RutaAdmin soloAdmin><AdminProductoForm /></RutaAdmin>} />
+      <Route path="productos/reportes" element={<RutaAdmin soloAdmin><AdminProductosReportes /></RutaAdmin>} />
+      <Route path="productos/:id" element={<AdminProductoDetalle />} />
+      <Route path="productos/:id/editar" element={<RutaAdmin soloAdmin><AdminProductoForm /></RutaAdmin>} />
+      <Route path="categorias" element={<RutaAdmin soloAdmin><AdminCategorias /></RutaAdmin>} />
+      <Route path="categorias/nueva" element={<RutaAdmin soloAdmin><AdminCategoriaForm /></RutaAdmin>} />
+      <Route path="categorias/:id/editar" element={<RutaAdmin soloAdmin><AdminCategoriaForm /></RutaAdmin>} />
+      <Route path="reportes" element={<RutaAdmin soloAdmin><AdminReportes /></RutaAdmin>} />
       <Route path="perfil" element={<AdminPerfil />} />
       <Route path="usuarios" element={<RutaAdmin soloAdmin><AdminUsuarios /></RutaAdmin>} />
       <Route path="usuarios/nuevo" element={<RutaAdmin soloAdmin><AdminUsuarioForm /></RutaAdmin>} />
@@ -88,7 +90,9 @@ describe('Panel de administración - acceso', () => {
 
     const menu = within(document.querySelector('.admin-nav'))
     expect(menu.getByText(/Usuarios/)).toBeTruthy()
-    expect(menu.getByText(/Perfil/)).toBeTruthy()
+    expect(menu.getByText(/Categorías/)).toBeTruthy()
+    expect(menu.getByText(/Reportes/)).toBeTruthy()
+    expect(menu.getByText(/Mi perfil/)).toBeTruthy()
   })
 
   it('el vendedor no ve Usuarios y, si escribe esa URL, vuelve al dashboard', () => {
@@ -96,6 +100,46 @@ describe('Panel de administración - acceso', () => {
 
     expect(titulo('Dashboard')).toBeTruthy()
     expect(within(document.querySelector('.admin-nav')).queryByText(/Usuarios/)).toBeNull()
+  })
+
+  it('el vendedor solo ve en el menú Dashboard, Órdenes, Productos y su perfil', () => {
+    admin('/admin', VENDEDOR)
+
+    const menu = within(document.querySelector('.admin-nav'))
+    expect(menu.getByText('Órdenes')).toBeTruthy()
+    expect(menu.getByText('Productos')).toBeTruthy()
+    expect(menu.queryByText('Categorías')).toBeNull()
+    expect(menu.queryByText('Reportes')).toBeNull()
+    expect(menu.queryByText('Usuarios')).toBeNull()
+  })
+
+  it('el vendedor ve la lista de productos sin botones de crear, editar ni eliminar', () => {
+    admin('/admin/productos', VENDEDOR)
+
+    expect(titulo('Inventario de productos')).toBeTruthy()
+    expect(screen.queryByRole('link', { name: /Nuevo producto/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Editar' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Eliminar' })).toBeNull()
+    expect(screen.getAllByRole('link', { name: 'Ver' }).length).toBe(JUEGOS.length)
+  })
+
+  it('el vendedor puede abrir el detalle de un producto, pero no su formulario de edición', () => {
+    admin('/admin/productos/' + JUEGOS[0].id, VENDEDOR)
+    expect(titulo(JUEGOS[0].nombre)).toBeTruthy()
+    expect(screen.queryByRole('link', { name: 'Editar' })).toBeNull()
+    cleanup()
+
+    admin('/admin/productos/' + JUEGOS[0].id + '/editar', VENDEDOR)
+    expect(titulo('Dashboard')).toBeTruthy()
+  })
+
+  it('el vendedor que escribe la URL de categorías o reportes vuelve al dashboard', () => {
+    admin('/admin/categorias', VENDEDOR)
+    expect(titulo('Dashboard')).toBeTruthy()
+    cleanup()
+
+    admin('/admin/reportes', VENDEDOR)
+    expect(titulo('Dashboard')).toBeTruthy()
   })
 
   it('"Cerrar sesión" del menú cierra la sesión y lleva al login', () => {
@@ -111,14 +155,24 @@ describe('Panel de administración - acceso', () => {
 describe('Panel de administración - dashboard', () => {
   afterEach(() => cleanup())
 
-  it('muestra los contadores de compras, productos y usuarios', () => {
+  const numeroDe = (etiqueta) => screen.getByText(etiqueta, { selector: '.etiqueta' }).parentElement.querySelector('.numero').textContent
+
+  it('muestra los indicadores de ingresos, órdenes, productos y usuarios', () => {
     crearOrden()
     admin('/admin')
 
-    const numeroDe = (etiqueta) => screen.getByText(etiqueta, { selector: '.etiqueta' }).parentElement.querySelector('.numero').textContent
-    expect(numeroDe('Compras')).toBe('1')
+    expect(numeroDe('Ingresos')).toBe('$2.000')
+    expect(numeroDe('Órdenes')).toBe('1')
     expect(numeroDe('Productos')).toBe(String(JUEGOS.length))
     expect(numeroDe('Usuarios')).toBe('3')
+    expect(screen.getByRole('link', { name: 'ST-ORD-1001' })).toBeTruthy() // últimas órdenes
+  })
+
+  it('al vendedor no le muestra el indicador de usuarios', () => {
+    admin('/admin', VENDEDOR)
+
+    expect(numeroDe('Órdenes')).toBe('0')
+    expect(screen.queryByText('Usuarios', { selector: '.etiqueta' })).toBeNull()
   })
 })
 
@@ -141,8 +195,8 @@ describe('Panel de administración - productos', () => {
     escribir('Nombre del producto*', 'Juego de prueba')
     escribir('Precio ($ CLP)*', '15990')
     escribir('Stock*', '12')
-    escribir('Stock crítico*', '3')
-    escribir('Descripción del videojuego*', 'Juego creado desde la prueba.')
+    escribir('Stock crítico', '3')
+    escribir('Descripción del videojuego', 'Juego creado desde la prueba.')
     fireEvent.click(screen.getByRole('button', { name: 'Guardar producto' }))
 
     expect(titulo('Inventario de productos')).toBeTruthy()
@@ -161,8 +215,8 @@ describe('Panel de administración - productos', () => {
     escribir('Nombre del producto*', 'Repetido')
     escribir('Precio ($ CLP)*', '1000')
     escribir('Stock*', '1')
-    escribir('Stock crítico*', '1')
-    escribir('Descripción del videojuego*', 'Texto')
+    escribir('Stock crítico', '1')
+    escribir('Descripción del videojuego', 'Texto')
     fireEvent.click(screen.getByRole('button', { name: 'Guardar producto' }))
 
     expect(screen.getByRole('alert').textContent).toMatch(/Ya existe un producto con el código/)
@@ -364,7 +418,7 @@ describe('Panel de administración - órdenes, reportes y perfil', () => {
     admin('/admin/ordenes')
 
     expect(screen.getByText(orden.numero)).toBeTruthy()
-    fireEvent.click(screen.getByRole('link', { name: 'Mostrar boleta' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Ver boleta' }))
 
     expect(titulo('Boleta ' + orden.numero)).toBeTruthy()
     expect(screen.getByLabelText('Calle de entrega').value).toBe('Calle 1')

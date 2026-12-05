@@ -1,12 +1,11 @@
-// Secciones del panel de administración. Se define en un solo lugar para que el menú lateral
-// y las tarjetas del dashboard usen la misma lista: si se agrega una sección nueva, basta con sumarla aquí.
-// soloAdmin: true = la sección solo la ve el perfil "administrador" (el vendedor no).
+// Secciones del menú lateral del panel. Se definen en un solo lugar: si se agrega una sección, basta con sumarla aquí.
+// soloAdmin: true = el vendedor no la ve. Según la pauta, el vendedor solo ve productos y órdenes.
 export const secciones = [
-  { ruta: '/admin', texto: 'Dashboard', icono: '📊', detalle: 'Visión general de las métricas y estadísticas clave del sistema.' },
-  { ruta: '/admin/ordenes', texto: 'Órdenes', icono: '🧾', detalle: 'Gestión y seguimiento de todas las órdenes de compra realizadas.' },
-  { ruta: '/admin/productos', texto: 'Productos', icono: '🎮', detalle: 'Administrar inventario y detalles de los productos disponibles.' },
-  { ruta: '/admin/categorias', texto: 'Categorías', icono: '🏷️', detalle: 'Organizar productos en categorías para facilitar su navegación.' },
-  { ruta: '/admin/usuarios', texto: 'Usuarios', icono: '👥', detalle: 'Gestión de cuentas de usuario y sus roles dentro del sistema.', soloAdmin: true },
-  { ruta: '/admin/reportes', texto: 'Reportes', icono: '📈', detalle: 'Generación de informes detallados sobre las operaciones del sistema.' },
-  { ruta: '/admin/perfil', texto: 'Perfil', icono: '👤', detalle: 'Administración de la información personal y configuraciones de cuenta.' }
+  { ruta: '/admin', texto: 'Dashboard', icono: 'dashboard', grupo: 'General' },
+  { ruta: '/admin/ordenes', texto: 'Órdenes', icono: 'ordenes', grupo: 'Gestión' },
+  { ruta: '/admin/productos', texto: 'Productos', icono: 'productos', grupo: 'Gestión' },
+  { ruta: '/admin/categorias', texto: 'Categorías', icono: 'categorias', grupo: 'Gestión', soloAdmin: true },
+  { ruta: '/admin/usuarios', texto: 'Usuarios', icono: 'usuarios', grupo: 'Gestión', soloAdmin: true },
+  { ruta: '/admin/reportes', texto: 'Reportes', icono: 'reportes', grupo: 'Análisis', soloAdmin: true },
+  { ruta: '/admin/perfil', texto: 'Mi perfil', icono: 'perfil', grupo: 'Cuenta' }
 ]

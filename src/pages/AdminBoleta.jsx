@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router-dom'
 import { useTienda } from '../context/TiendaContext.jsx'
 import DetalleCompra from '../components/DetalleCompra.jsx'
+import EncabezadoAdmin from '../components/admin/EncabezadoAdmin.jsx'
+import Icono from '../components/admin/Icono.jsx'
 
 // Boleta de una orden: /admin/ordenes/ST-ORD-1001
 function AdminBoleta() {
@@ -12,22 +14,18 @@ function AdminBoleta() {
     return (
       <section className="admin-panel">
         <h1>Boleta no encontrada</h1>
-        <Link to="/admin/ordenes" className="btn btn-success">Volver a órdenes</Link>
+        <Link to="/admin/ordenes" className="btn btn-dark">Volver a órdenes</Link>
       </section>
     )
   }
 
   return (
     <>
-      <div className="admin-topbar">
-        <h1>Boleta {orden.numero}</h1>
-        <div className="d-print-none">
-          <button className="btn btn-danger me-2" onClick={() => window.print()}>Imprimir en PDF</button>
-          <Link to="/admin/ordenes" className="btn btn-outline-secondary">Volver</Link>
-        </div>
-      </div>
+      <EncabezadoAdmin titulo={'Boleta ' + orden.numero} descripcion={'Emitida el ' + new Date(orden.fecha).toLocaleString('es-CL')}>
+        <Link to="/admin/ordenes" className="btn btn-outline-secondary"><Icono nombre="volver" /> Volver</Link>
+        <button type="button" className="btn btn-dark" onClick={() => window.print()}><Icono nombre="imprimir" /> Imprimir en PDF</button>
+      </EncabezadoAdmin>
       <section className="admin-panel">
-        <p className="text-muted text-end">Fecha: {new Date(orden.fecha).toLocaleString('es-CL')}</p>
         <DetalleCompra cliente={orden.cliente} direccion={orden.direccion} items={orden.items} total={orden.total} />
       </section>
     </>

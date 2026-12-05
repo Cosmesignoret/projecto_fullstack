@@ -69,38 +69,48 @@ export function validarRun(run) {
 // Dirección de entrega: calle, región y comuna son obligatorias
 export function validarDireccion({ calle, region, comuna }) {
   if ((calle || '').trim() === '') return 'La calle es obligatoria.'
-  if ((calle || '').length > 100) return 'La calle no puede superar los 100 caracteres.'
+  if ((calle || '').length > 300) return 'La dirección no puede superar los 300 caracteres.'
   if (!region) return 'Selecciona una región.'
   if (!comuna) return 'Selecciona una comuna.'
   return ''
 }
 
-// Valida el formulario de producto del admin. Devuelve el primer error o ''.
+export function validarEntero(valor, etiqueta = 'El valor', minimo = 0, maximo = Infinity) {
+  if (String(valor ?? '').trim() === '') return etiqueta + ' es obligatorio.'
+  const numero = Number(valor)
+  if (!Number.isInteger(numero)) return etiqueta + ' debe ser un número entero.'
+  if (numero < minimo) return etiqueta + ' no puede ser menor que ' + minimo + '.'
+  if (numero > maximo) return etiqueta + ' no puede superar ' + maximo + '.'
+  return ''
+}
+
+// Reglas de la pauta: código mínimo 3 caracteres; nombre hasta 100; descripción opcional hasta 500;
+// stock crítico opcional. El precio se deja como entero mayor a 0 (pesos chilenos no usan decimales).
 export function validarProducto(p) {
+  const errores = {}
   const codigo = (p.codigo || '').trim()
-  if (codigo === '') return 'El código es obligatorio.'
-  if (codigo.length < 3 || codigo.length > 10) return 'El código debe tener entre 3 y 10 caracteres.'
-  if (!p.categoria) return 'Selecciona una categoría.'
+  if (p.codigo !== undefined && codigo === '') errores.codigo = 'El código es obligatorio.'
+  else if (codigo && codigo.length < 3) errores.codigo = 'El código debe tener al menos 3 caracteres.'
   const nombre = (p.nombre || '').trim()
-  if (nombre === '') return 'El nombre del producto es obligatorio.'
-  if (nombre.length > 60) return 'El nombre no puede superar los 60 caracteres.'
-  if (String(p.precio).trim() === '' || !Number.isInteger(Number(p.precio)) || Number(p.precio) < 1) {
-    return 'El precio debe ser un número entero mayor a $0.'
-  }
-  if (String(p.stock).trim() === '' || !Number.isInteger(Number(p.stock)) || Number(p.stock) < 0) {
-    return 'El stock debe ser un número entero, igual o mayor a 0.'
-  }
-  if (String(p.stockCritico).trim() === '' || !Number.isInteger(Number(p.stockCritico)) || Number(p.stockCritico) < 0) {
-    return 'El stock crítico debe ser un número entero, igual o mayor a 0.'
-  }
+  if (nombre === '') errores.nombre = 'El nombre del producto es obligatorio.'
+  else if (nombre.length > 100) errores.nombre = 'El nombre no puede superar los 100 caracteres.'
   const descripcion = (p.descripcion || '').trim()
-  if (descripcion === '') return 'La descripción es obligatoria.'
-  if (descripcion.length > 250) return 'La descripción no puede superar los 250 caracteres.'
+  if (descripcion.length > 500) errores.descripcion = 'La descripción no puede superar los 500 caracteres.'
+  if (!p.categoria) errores.categoria = 'Selecciona una categoría.'
+  const errorPrecio = validarEntero(p.precio, 'El precio', 1)
+  if (errorPrecio) errores.precio = errorPrecio
+  const errorStock = validarEntero(p.stock, 'El stock', 0)
+  if (errorStock) errores.stock = errorStock
+  const sinCritico = p.stockCritico === undefined || p.stockCritico === null || String(p.stockCritico).trim() === ''
+  if (!sinCritico) {
+    const errorCritico = validarEntero(p.stockCritico, 'El stock crítico', 0)
+    if (errorCritico) errores.stockCritico = errorCritico
+  }
   if (p.enOferta) {
     const oferta = Number(p.precioOferta)
     if (!Number.isInteger(oferta) || oferta < 1 || oferta >= Number(p.precio)) {
-      return 'El precio de oferta debe ser un entero mayor a 0 y menor que el precio normal.'
+      errores.precioOferta = 'El precio de oferta debe ser un entero mayor a 0 y menor que el precio normal.'
     }
   }
-  return ''
+  return errores
 }

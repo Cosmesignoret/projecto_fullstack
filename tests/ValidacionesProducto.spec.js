@@ -23,8 +23,21 @@ describe('validaciones - formulario de producto (admin)', () => {
   })
 
   it('validarProducto marca cada campo obligatorio vacío', () => {
-    const errores = validarProducto({ ...formValido(), nombre: '', descripcion: '', categoria: '', precio: '' })
-    expect(Object.keys(errores)).toEqual(['nombre', 'descripcion', 'categoria', 'precio'])
+    const errores = validarProducto({ ...formValido(), nombre: '', categoria: '', precio: '', stock: '' })
+    expect(Object.keys(errores)).toEqual(['nombre', 'categoria', 'precio', 'stock'])
+  })
+
+  it('descripción y stock crítico son opcionales, pero con límites si se escriben', () => {
+    expect(validarProducto({ ...formValido(), descripcion: '', stockCritico: '' })).toEqual({})
+    expect(validarProducto({ ...formValido(), descripcion: 'x'.repeat(501) }).descripcion).toBeDefined()
+    expect(validarProducto({ ...formValido(), stockCritico: '-1' }).stockCritico).toBeDefined()
+  })
+
+  it('el código pide mínimo 3 caracteres y no tiene máximo; el nombre llega hasta 100', () => {
+    expect(validarProducto({ ...formValido(), codigo: 'AB' }).codigo).toBeDefined()
+    expect(validarProducto({ ...formValido(), codigo: 'CODIGO-MUY-LARGO-2026' })).toEqual({})
+    expect(validarProducto({ ...formValido(), nombre: 'x'.repeat(100) })).toEqual({})
+    expect(validarProducto({ ...formValido(), nombre: 'x'.repeat(101) }).nombre).toBeDefined()
   })
 
   it('validarProducto rechaza precio 0 y stock negativo', () => {

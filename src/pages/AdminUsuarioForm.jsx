@@ -5,6 +5,7 @@ import { regiones, comunasDe } from '../data/regiones.js'
 import {
   validarRun, validarNombre, validarCorreoAdmitido, validarContrasena, validarDireccion
 } from '../js/validaciones.js'
+import EncabezadoAdmin from '../components/admin/EncabezadoAdmin.jsx'
 
 const ROLES = [
   { valor: 'administrador', texto: 'Administrador' },
@@ -21,7 +22,7 @@ const VACIO = {
 function AdminUsuarioForm() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { buscarUsuarioPorId, buscarUsuarioPorCorreo, crearUsuario, actualizarUsuario } = useTienda()
+  const { buscarUsuarioPorId, buscarUsuarioPorCorreo, crearUsuario, actualizarUsuario, usarApi } = useTienda()
   const existente = id ? buscarUsuarioPorId(id) : null
   // La contraseña no se muestra al editar: si se deja vacía, se mantiene la actual
   const [form, setForm] = useState(existente ? { ...VACIO, ...existente, contrasena: '' } : VACIO)
@@ -31,7 +32,7 @@ function AdminUsuarioForm() {
     return (
       <section className="admin-panel">
         <h1>Usuario no encontrado</h1>
-        <Link to="/admin/usuarios" className="btn btn-success">Volver a usuarios</Link>
+        <Link to="/admin/usuarios" className="btn btn-dark">Volver a usuarios</Link>
       </section>
     )
   }
@@ -82,17 +83,21 @@ function AdminUsuarioForm() {
       comuna: form.comuna
     }
 
-    if (existente) {
-      actualizarUsuario(existente.id, form.contrasena ? { ...datos, contrasena: form.contrasena } : datos)
-    } else {
-      crearUsuario({ ...datos, contrasena: form.contrasena })
+    const guardado = existente
+      ? actualizarUsuario(existente.id, form.contrasena ? { ...datos, contrasena: form.contrasena } : datos)
+      : crearUsuario({ ...datos, contrasena: form.contrasena })
+    if (!usarApi) {
+      navigate('/admin/usuarios')
+      return
     }
-    navigate('/admin/usuarios')
+    Promise.resolve(guardado).then(() => navigate('/admin/usuarios'))
+      .catch((errorApi) => setError(errorApi.message || 'No se pudo guardar el usuario.'))
   }
 
   return (
     <>
-      <div className="admin-topbar"><h1>{existente ? 'Editar usuario' : 'Nuevo usuario'}</h1></div>
+      <EncabezadoAdmin titulo={existente ? 'Editar usuario' : 'Nuevo usuario'}
+        descripcion="Solo se aceptan correos @duoc.cl, @profesor.duoc.cl y @gmail.com" />
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
       <section className="admin-panel">
@@ -134,7 +139,7 @@ function AdminUsuarioForm() {
             </div>
             <div className="col-md-6">
               <label htmlFor="calle" className="form-label">Calle*</label>
-              <input type="text" className="form-control" id="calle" name="calle" maxLength="100"
+              <input type="text" className="form-control" id="calle" name="calle" maxLength="300"
                 value={form.calle} onChange={handleChange} />
             </div>
             <div className="col-md-6">
@@ -157,8 +162,10 @@ function AdminUsuarioForm() {
             </div>
           </div>
 
-          <button type="submit" className="btn btn-success mt-3">Guardar usuario</button>
-          <Link to="/admin/usuarios" className="btn btn-outline-secondary mt-3 ms-2">Cancelar</Link>
+          <div className="admin-botones-form">
+            <Link to="/admin/usuarios" className="btn btn-outline-secondary">Cancelar</Link>
+            <button type="submit" className="btn btn-dark">Guardar usuario</button>
+          </div>
         </form>
       </section>
     </>

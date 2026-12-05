@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useTienda } from '../context/TiendaContext.jsx'
-import { validarNombre, validarCorreo, validarContrasena } from '../js/validaciones.js'
+import { validarNombre, validarCorreoAdmitido, validarContrasena } from '../js/validaciones.js'
+import EncabezadoAdmin from '../components/admin/EncabezadoAdmin.jsx'
 
 // Perfil de la persona que tiene la sesión iniciada: puede cambiar su nombre, correo y contraseña
 function AdminPerfil() {
-  const { sesion, buscarUsuarioPorId, buscarUsuarioPorCorreo, actualizarUsuario } = useTienda()
-  const usuario = buscarUsuarioPorId(sesion.id)
+  const { sesion, buscarUsuarioPorId, buscarUsuarioPorCorreo, actualizarMiPerfil, usarApi } = useTienda()
+  // El vendedor no carga la lista de usuarios: en ese caso se usan los datos de la sesión
+  const usuario = buscarUsuarioPorId(sesion.id) || sesion
   const [form, setForm] = useState({
     nombre: usuario.nombre, apellidos: usuario.apellidos, correo: usuario.correo, contrasena: ''
   })
@@ -23,7 +25,7 @@ function AdminPerfil() {
     const problema =
       validarNombre(form.nombre, 'El nombre', 1, 50) ||
       validarNombre(form.apellidos, 'Los apellidos', 1, 100) ||
-      validarCorreo(form.correo) ||
+      validarCorreoAdmitido(form.correo) ||
       (form.contrasena !== '' ? validarContrasena(form.contrasena) : '')
     if (problema) {
       setError(problema)
@@ -37,21 +39,33 @@ function AdminPerfil() {
 
     setError('')
     const datos = { nombre: form.nombre.trim(), apellidos: form.apellidos.trim(), correo: form.correo.trim().toLowerCase() }
-    actualizarUsuario(usuario.id, form.contrasena ? { ...datos, contrasena: form.contrasena } : datos)
-    setForm({ ...form, contrasena: '' })
-    setMensaje('Perfil actualizado.')
+    const actualizacion = actualizarMiPerfil(form.contrasena ? { ...datos, contrasena: form.contrasena } : datos)
+    function completarActualizacion() {
+      setForm({ ...form, contrasena: '' })
+      setMensaje('Perfil actualizado.')
+    }
+    if (!usarApi) { completarActualizacion(); return }
+    Promise.resolve(actualizacion).then(completarActualizacion)
+      .catch((errorApi) => setError(errorApi.message || 'No se pudo actualizar el perfil.'))
   }
+
+  const iniciales = (usuario.nombre.charAt(0) + (usuario.apellidos || '').charAt(0)).toUpperCase()
 
   return (
     <>
-      <div className="admin-topbar">
-        <h1>Mi perfil</h1>
-        <span className="badge-rol">{usuario.rol}</span>
-      </div>
+      <EncabezadoAdmin titulo="Mi perfil" descripcion="Datos de la cuenta con la que iniciaste sesión" />
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {mensaje && <div className="alert alert-success" role="status">{mensaje}</div>}
 
-      <section className="admin-panel">
+      <section className="admin-panel admin-panel-angosto">
+        <div className="admin-perfil-cabecera">
+          <span className="admin-avatar grande">{iniciales}</span>
+          <div>
+            <strong>{usuario.nombre} {usuario.apellidos}</strong>
+            <span className={'estado rol-' + usuario.rol}>{usuario.rol}</span>
+          </div>
+        </div>
+
         <form onSubmit={handleGuardar} noValidate>
           <div className="row g-3">
             <div className="col-md-6">
@@ -75,7 +89,9 @@ function AdminPerfil() {
                 value={form.contrasena} onChange={handleChange} />
             </div>
           </div>
-          <button type="submit" className="btn btn-success mt-3">Guardar cambios</button>
+          <div className="admin-botones-form">
+            <button type="submit" className="btn btn-dark">Guardar cambios</button>
+          </div>
         </form>
       </section>
     </>

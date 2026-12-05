@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Row, Col } from 'react-bootstrap'
 import Boton from '../components/layout/Boton.jsx'
-import { validarCorreo } from '../js/validaciones.js'
+import { validarCorreoAdmitido } from '../js/validaciones.js'
 
 function Contacto() {
   const [datos, setDatos] = useState({ nombre: '', correo: '', mensaje: '' })
@@ -18,7 +18,8 @@ function Contacto() {
     const nuevos = {}
 
     if (datos.nombre.trim() === '') nuevos.nombre = 'El nombre es obligatorio.'
-    const errorCorreo = validarCorreo(datos.correo)
+    // Según la pauta el correo es opcional, pero si se escribe debe ser de un dominio permitido
+    const errorCorreo = datos.correo.trim() === '' ? '' : validarCorreoAdmitido(datos.correo)
     if (errorCorreo) nuevos.correo = errorCorreo
     if (datos.mensaje.trim() === '') nuevos.mensaje = 'El mensaje es obligatorio.'
 
@@ -62,7 +63,7 @@ function Contacto() {
               </div>
 
               <div className="mb-3">
-                <label htmlFor="correo" className="form-label">Correo electrónico</label>
+                <label htmlFor="correo" className="form-label">Correo electrónico (opcional)</label>
                 <input type="email" id="correo" name="correo" maxLength="100"
                   className={'form-control' + (errores.correo ? ' is-invalid' : '')}
                   value={datos.correo} onChange={handleChange} />
